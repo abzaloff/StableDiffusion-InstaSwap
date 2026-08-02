@@ -1,10 +1,12 @@
 import subprocess
 import os, sys
 from typing import Any
-import pkg_resources
 from tqdm import tqdm
 import urllib.request
 from packaging import version as pv
+from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
+from importlib.metadata import version as im_version, PackageNotFoundError
 
 try:
     from modules.paths_internal import models_path
@@ -34,20 +36,38 @@ def pip_install(*args):
 def pip_uninstall(*args):
     subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", *args])
 
-def is_installed (
-        package: str, version: str | None = None, strict: bool = True
-):
-    has_package = None
+def _get_installed_version(dist_name: str) -> str | None:
+    variants = [dist_name, dist_name.replace("-", "_"), dist_name.replace("_", "-")]
+    seen = set()
+    for name in variants:
+        if name in seen:
+            continue
+        seen.add(name)
+        try:
+            return im_version(name)
+        except PackageNotFoundError:
+            continue
+        except Exception:
+            continue
+    return None
+
+def is_installed(package: str, version: str | None = None, strict: bool = True):
     try:
-        has_package = pkg_resources.get_distribution(package)
-        if has_package is not None:
-            installed_version = has_package.version
-            if (installed_version != version and strict == True) or (pv.parse(installed_version) < pv.parse(version) and strict == False):
-                return False
-            else:
-                return True
-        else:
+        req = Requirement(package)
+        installed_version = _get_installed_version(req.name)
+        if installed_version is None:
             return False
+
+        if req.specifier:
+            return SpecifierSet(str(req.specifier)).contains(installed_version, prereleases=True)
+
+        if version is None:
+            return True
+
+        if strict:
+            return pv.parse(installed_version) == pv.parse(version)
+
+        return SpecifierSet(f">={version}").contains(installed_version, prereleases=True)
     except Exception as e:
         print(f"Error: {e}")
         return False
@@ -164,11 +184,13 @@ with open(req_file) as file:
         print(e)
         print(f"\nERROR: Failed to install {ort} - InstaSwap won't start")
         raise e
-    strict = True
     for package in file:
         package_version = None
+        strict = True
         try:
             package = package.strip()
+            if package == "" or package.startswith("#"):
+                continue
             if "==" in package:
                 package_version = package.split('==')[1]
             elif ">=" in package:
