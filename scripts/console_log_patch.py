@@ -49,6 +49,10 @@ def patched_get_model(self, **kwargs):
 def patched_faceanalysis_init(self, name=DEFAULT_MP_NAME, root='~/.insightface', allowed_modules=None, **kwargs):
     onnxruntime.set_default_logger_severity(3)
     self.models = {}
+    # InsightFace 2.0 reads this unconditionally in FaceAnalysis.get().
+    # This replacement initializer predates optional addons; InstaSwap does
+    # not enable any, so retain the standard no-addon behaviour.
+    self.addons = {}
     self.model_dir = ensure_available('models', name, root=root)
     onnx_files = glob.glob(osp.join(self.model_dir, '*.onnx'))
     onnx_files = sorted(onnx_files)

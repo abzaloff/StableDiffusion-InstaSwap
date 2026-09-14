@@ -303,6 +303,10 @@ def half_det_size(det_size):
 def analyze_faces(img_data: np.ndarray, det_size=(640, 640)):
     logger.info("Applied Execution Provider: %s", PROVIDERS[0])
     face_analyser = copy.deepcopy(getAnalysisModel())
+    # InsightFace 2.0 expects this mapping in FaceAnalysis.get().  Older
+    # console logging patches replace its initializer and do not create it.
+    if not hasattr(face_analyser, "addons"):
+        face_analyser.addons = {}
     face_analyser.prepare(ctx_id=0, det_size=det_size)
     return face_analyser.get(img_data)
 
