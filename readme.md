@@ -134,7 +134,7 @@ This error is likely due to a conflict with another extension, such as "SD-CN-An
 
 ### **V. "INVALID_PROTOBUF : Load model from <...>\models\insightface\inswapper_128.onnx failed:Protobuf parsing failed" OR "AttributeError: 'NoneType' object has no attribute 'get'" OR "AttributeError: 'FaceSwapScript' object has no attribute 'save_original'"**
 
-This issue might arise from a problem with the model file `inswapper_128.onnx`. To address this, manually download the file from the provided [link](https://github.com/facefusion/facefusion-assets/releases/download/models/inswapper_128.onnx) and put it to the `stable-diffusion-webui\models\insightface` replacing existing one. Once downloaded, place it in the `stable-diffusion-webui\models\insightface` directory, replacing the existing file
+This issue might arise from a problem with the model file `inswapper_128.onnx`. To address this, manually download the file from the provided [link](https://github.com/facefusion/facefusion-assets/releases/download/models-3.0.0/inswapper_128.onnx) and put it to the `stable-diffusion-webui\models\insightface` replacing existing one. Once downloaded, place it in the `stable-diffusion-webui\models\insightface` directory, replacing the existing file
 
 
 ### **VI. "ValueError: This ORT build has ['TensorrtExecutionProvider', 'CUDAExecutionProvider', 'CPUExecutionProvider'] enabled" OR "ValueError: This ORT build has ['AzureExecutionProvider', 'CPUExecutionProvider'] enabled"**

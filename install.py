@@ -24,7 +24,7 @@ req_file = os.path.join(BASE_PATH, "requirements.txt")
 models_dir = os.path.join(models_path, "insightface")
 
 
-model_url = "https://github.com/facefusion/facefusion-assets/releases/download/models/inswapper_128.onnx"
+model_url = "https://github.com/facefusion/facefusion-assets/releases/download/models-3.0.0/inswapper_128.onnx"
 model_name = os.path.basename(model_url)
 model_path = os.path.join(models_dir, model_name)
 model_tmp_path = model_path + ".part"
